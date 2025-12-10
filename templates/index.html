@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KNN Customer Classification</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ======== TAMPILAN MODERN TANPA WARNA UNGU ======== */
+    body {
+      background: radial-gradient(circle at 20% 20%, #1f2a35 0, #0f1720 45%, #0c121a 100%);
+      color: #e8edf5;
+      font-family: "Inter", sans-serif;
+      line-height: 1.7;
+    }
+    .navbar {
+      background: linear-gradient(90deg, #0f1720, #0f1f2c);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .navbar-brand {
+      color: #fefefe !important;
+      font-weight: 700;
+    }
+    .section-title {
+      font-weight: 700;
+      color: #fefefe;
+      text-align: center;
+      margin-bottom: 18px;
+      letter-spacing: 0.2px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      color: #e8edf5;
+    }
+    .form-label {
+      color: #ced8e5;
+      font-weight: 600;
+    }
+    .form-control,
+    .form-select {
+      background-color: #101826;
+      color: #fdfdfd;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    .form-control:focus,
+    .form-select:focus {
+      background-color: #162235;
+      border-color: #0fb9b1;
+      color: #ffffff;
+      box-shadow: 0 0 0 0.2rem rgba(15, 185, 177, 0.2);
+    }
+    .btn-custom {
+      background: linear-gradient(135deg, #0fb9b1, #1dd3bd);
+      border: none;
+      color: #0b1019;
+      font-weight: 700;
+      border-radius: 10px;
+      letter-spacing: 0.2px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-custom:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 15px 40px rgba(15, 185, 177, 0.35);
+    }
+    .divider {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin: 48px 0;
+    }
+    footer {
+      color: #9fb1c8;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      margin-top: 60px;
+      padding-top: 15px;
+      font-size: 14px;
+    }
+    img {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .result-box {
+      background: linear-gradient(135deg, rgba(15, 185, 177, 0.15), rgba(29, 211, 189, 0.08));
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 20px;
+      border: 1px solid rgba(15, 185, 177, 0.4);
+      text-align: center;
+      font-size: 1.1rem;
+      color: #def5f3;
+    }
+    p, li {
+      color: #c7d2e0;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .hero-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero-subtitle {
+      color: #9fb1c8;
+      font-size: 1rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark px-4">
+    <a class="navbar-brand" href="#">KNN Customer Classifier</a>
+  </nav>
+
+  <div class="container py-5">
+    <div class="hero">
+      <div class="badge text-bg-dark px-3 py-2 mb-3" style="border:1px solid rgba(255,255,255,0.1); border-radius: 20px; background-color: rgba(255,255,255,0.05);">AI-Powered Segmentation</div>
+      <h1 class="hero-title">Prediksi Tipe Pelanggan dengan KNN</h1>
+      <p class="hero-subtitle">Isikan data pelanggan dan dapatkan rekomendasi segmentasi Premium atau Reguler secara instan dengan model KNN yang sudah dioptimasi.</p>
+    </div>
+
+    <!-- Form Prediksi -->
+    <section>
+      <h2 class="section-title">Form Input</h2>
+      <div class="card p-4 mx-auto" style="max-width: 650px;">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Gender</label>
+            <select class="form-select" name="gender" required>
+              <option value="1">Male</option>
+              <option value="0">Female</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Usia</label>
+            <input type="number" class="form-control" name="age" min="18" max="70" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Pendapatan Tahunan (k$)</label>
+            <input type="number" class="form-control" name="income" step="0.1" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Spending Score (1–100)</label>
+            <input type="number" class="form-control" name="spending" min="1" max="100" required>
+          </div>
+          <button type="submit" class="btn btn-custom w-100">Prediksi</button>
+        </form>
+
+        {% if result %}
+        <div class="result-box">
+          <strong>Hasil Prediksi:</strong><br>{{ result }}
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Tentang Model -->
+    <section>
+      <h2 class="section-title">Tentang Model</h2>
+      <div class="card p-4 mx-auto" style="max-width: 850px;">
+        <p>
+          Algoritma <strong>K-Nearest Neighbors (KNN)</strong> digunakan untuk
+          mengklasifikasikan pelanggan menjadi <em>Premium</em> dan <em>Reguler</em>.
+          Model menentukan kelas data baru berdasarkan mayoritas tetangga terdekat
+          yang dihitung menggunakan jarak Euclidean.
+        </p>
+        <ul>
+          <li><strong>Fitur:</strong> Gender, Usia, Pendapatan Tahunan, Spending Score</li>
+          <li><strong>Scaling:</strong> Menggunakan <code>StandardScaler</code> agar skala fitur seimbang</li>
+          <li><strong>Nilai K Optimal:</strong> 5 (hasil analisis Elbow Method)</li>
+          <li><strong>Akurasi Model:</strong> ±98%</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Grafik Elbow -->
+    <section>
+      <h2 class="section-title">Grafik Elbow Method</h2>
+      <p class="text-center text-secondary">
+        Grafik ini menunjukkan hubungan antara nilai <strong>K</strong> dan <strong>Error Rate</strong>.
+        Titik siku adalah nilai K optimal yang meminimalkan kesalahan.
+      </p>
+      <div class="text-center mt-3">
+        <img src="/static/elbow_plot.png" alt="Elbow Plot">
+      </div>
+    </section>
+  </div>
+
+  <footer class="text-center">
+    <p>© 2025 KNN Classification Web App</p>
+  </footer>
+</body>
+</html>
